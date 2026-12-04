@@ -1,0 +1,61 @@
+JOURNAL DES INCIDENTS — TP STOCKAGE ET SAUVEGARDE
+PARTIE : SAMBA
+
+1. INCIDENT : Erreur de commande
+Problème :
+Une erreur de saisie peut provoquer la commande introuvable.
+Exemple : kdir au lieu de mkdir.
+
+Solution :
+Vérifier l'orthographe des commandes avant leur exécution.
+
+2. INCIDENT : Vérification du service nmbd
+Problème :
+Le service nmbd apparaissait comme inactive (dead).
+
+Cause :
+La condition de démarrage du service n'était pas remplie.
+
+Vérification :
+systemctl status nmbd
+
+Constat :
+Le service smbd était actif et fonctionnel.
+
+3. INCIDENT : Permissions du dossier partagé
+Problème :
+L'utilisateur lenovo_t490s ne pouvait pas accéder directement au dossier /srv/samba/b3.
+
+Cause :
+Le dossier était réservé au groupe b3-students.
+
+Configuration :
+sudo chown root:b3-students /srv/samba/b3
+sudo chmod 2770 /srv/samba/b3
+
+4. INCIDENT : Double extension du fichier Windows
+Problème :
+Le fichier créé depuis Windows apparaissait sous le nom :
+text_windows.txt.txt
+
+Constat :
+Le fichier était bien présent dans le partage Samba.
+
+5. VALIDATION DU PARTAGE
+
+Vérifications réalisées :
+testparm
+systemctl status smbd
+smbclient -L localhost -U etudiant
+sudo ss -lntup | grep -E "445|139"
+
+Tests réalisés :
+Connexion au partage Samba.
+Création d'un dossier.
+Envoi d'un fichier.
+Téléchargement d'un fichier.
+
+BILAN :
+Le partage Samba B3 a été configuré et testé.
+L'utilisateur etudiant a pu accéder au partage.
+Les échanges de fichiers ont fonctionné.

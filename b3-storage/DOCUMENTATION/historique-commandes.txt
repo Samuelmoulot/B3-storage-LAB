@@ -1,0 +1,719 @@
+    1  cd..
+    2  tree
+    3  bas
+    4  bash
+    5  whoami
+    6  pwd
+    7  ls
+    8  mkdir
+    9  mkdir exexercices 
+   10  cd exercices
+   11  touch test.txt
+   12  ls -l
+   13  cd ~
+   14  pwd
+   15  ls -la
+   16  mkdir -p ~/formation_line
+   17  cd ~/formation_linux
+   18  touch ecercice1.txt
+   19  ls -l
+   20  dir
+   21  ls
+   22  wsl.exe --list --online
+   23  ls
+   24  dir
+   25  tree
+   26  mkdir
+   27  clear
+   28  ls
+   29  mkdir
+   30  mkdir david
+   31  cd david
+   32  touch fichier.txt
+   33  mkdir regis
+   34  dir regis
+   35  echo " ça va kami " >fichier.txt
+   36  whoami
+   37  ls
+   38  cd regis
+   39  pwd
+   40  ficier.txt
+   41  cat fichier.txt
+   42  echo " ça va kami">> fichier.txt
+   43  task.cmd
+   44  {task.cmd}
+   45  clear
+   46  bash 
+   47  mkdir moulot
+   48  dir
+   49  claear
+   50  clear
+   51  dir
+   52  cd documents
+   53  mkdir test
+   54  cd test
+   55  cd ..
+   56  cls
+   57  ls -R
+   58  clear
+   59  ls
+   60  pwd
+   61  cd documents
+   62  mkdir test
+   63  cd test
+   64  clear
+   65  dir
+   66  mkdir formation
+   67  cd test
+   68  cd formation
+   69  cls
+   70  cd ..
+   71  clear 
+   72  dir
+   73  cd documents 
+   74  cd test 
+   75  dir
+   76  ls
+   77  pwd
+   78  cd documents
+   79  mkdir test
+   80  cd test
+   81  cd..
+   82  cd ..
+   83  cd/
+   84  cd~
+   85  y
+   86  cls
+   87  clear
+   88  ls
+   89  pwd
+   90  cd test
+   91  cd..
+   92  CD ..
+   93  cd ..
+   94  clear
+   95  mkdir kami
+   96  cd kami
+   97  echo("bonjour kami") >message.txt
+   98  clear
+   99  mkdir formation 
+  100  cd formation 
+  101  echo("bonjour , je fais l'informarique !")>message.txt 
+  102  echo"bonjour , je fais l'informarique !"> message.txt 
+  103  o "Bonjour, je debute en informatique !" > message.txt
+  104  echo "Bonjour, je debute en informatique !" > message.txt
+  105  echo "J'apprends les commandes Linux." >> message.txt
+  106  cat message.txt
+  107  mkdir sauvegarde 
+  108  cp message.txt Sauvegarde/message.txt
+  109  clear
+  110  bash
+  111  mkdir Moulot
+  112  cd Moulot
+  113  echo " kami Moulot > message.txt
+  114  cls
+  115  clear
+  116  mkdir MOULOT
+  117  cd MOULOT
+  118  echo " je vais bien papa !" > message.txt
+  119  echo " je vais en salle d'étude " » message.txt
+  120  cat message.txt
+  121  mkdir sauvegarde
+  122  cp message.txt sauvegarde/message.txt
+  123  ls -R
+  124  mkdir sauvegarde
+  125  cat message.txt
+  126  mkdir sauvegarde
+  127  cp message.txt sauvegarde/message.txt
+  128  ls -R
+  129  dir
+  130  ls
+  131  pwd
+  132  ls -L
+  133  mv sauvegarde/message2.txt sauvegarde/archive.txt
+  134  mv message.txt archive.txt
+  135  tree
+  136  free
+  137  mkdir MOULOT
+  138  sudo apt install tree
+  139  ls -R
+  140  pwd
+  141  sudo apt update
+  142  sudo apt upgrade
+  143  tree
+  144  sudo apt install tree
+  145  tree
+  146  cd ~
+  147  cd PROJET_LINUX
+  148  tree
+  149  touch documents/rapport.txt
+  150  touch documents/notes.txt
+  151  touch documents/sauvegardes.txt
+  152  echo "Projet Linux -Rapport" > documents/rapport.txt
+  153  echo "apprentissage des commandes " >> documents/rapport.txt
+  154  echo "rapport terminé"  >>documents/rappport.txt
+  155  echo "Premiere note : apprendre mkdir" > documents/notes.txt
+  156  echo "Deuxieme note : apprendre cp et mv" >> documents/notes.txt
+  157  echo "admin" > documents/utilisateurs.txt
+  158  echo "etudiant" >> documents/utilisateurs.txt
+  159  cat documents/rapport.txt
+  160  cat documents/notes.txt
+  161  cat documents/utilisateurs.txt
+  162  cp documents/*.txt sauvegardes/
+  163  mv documents/notes.txt archives/notes_archives.txt
+  164  tree
+  165  find .-type f -name "*.txt"
+  166  grep -Rni "linux" .
+  167  wc -l documents/rapport.txt
+  168  ls -l documents/rapport.txt
+  169  chmod o-w documents/rapport.txt
+  170  ls -l documents/rapport.txt
+  171  cd ..
+  172  tar -czvf projet_backup.tar.gz PROJET_LINUX/
+  173  ls -lh projet_backup.tar.gz
+  174  mkdir -p ~/documents
+  175  mkdir -p ~/archives
+  176  ~/ exercicelinux
+  177  cd ~/exercicelinux
+  178  cls
+  179  clear
+  180  mkdir ~/exercicelinux/documents
+  181  clear
+  182  mkdir ~/moulotlinux/documents
+  183  clear
+  184  mkdir moulotlinux
+  185  cd moulotlinux
+  186  mkdir ~/moulotlinux/documents
+  187  ~mkdir ~/moulotlinux/images
+  188  mkdir ~/moulotlinux/imagzs
+  189  mkdir ~/moulotlinuux/archives
+  190  mkdir ~/moulotlinux/archives
+  191  touch documents/cours.txt
+  192  touch documents/exercices.txt
+  193  touch image/photo.jpg
+  194  touch images/photo.jpg
+  195  ls
+  196  touch imagzs/photo.jpg
+  197  touch imagzs/logo.png
+  198  touch notes.txt
+  199  tree
+  200  pwd
+  201  ls -l
+  202  mkdir telechargements
+  203  cp notes.txt docuuments/
+  204  cp notes.txt documents
+  205  mv imagzs/logo.png archives/
+  206  mv documents/cours.txt documents/cours_linux.txt
+  207  find -type f-name.'*.txt'
+  208  find. -type f -name.'*.txt'
+  209  find . -type f -name '*.txt'
+  210  rm notes.txt
+  211  tree
+  212  pwd
+  213  ls
+  214  ls notes.txt
+  215  mkdir -p ~/moulotlinux/notes
+  216  cd ~/moulotlinux
+  217  touch notes.txt
+  218  tree
+  219  ls
+  220  rm notes.txt
+  221  ls
+  222  cd moulotlinux
+  223  mkdir -p Projet/Documents Projet/Images Projet/Archives
+  224  touch Projet/Documents/examen.txt
+  225  touch Projet/Images/photo.jpg
+  226  touch Projet/Images/logo.png
+  227  ls
+  228  touch projets/documents devoir.txt
+  229  touch projet/document/devoir.txt
+  230  pwd
+  231  mkdir -p Projet/Documents
+  232  touch Projet/Documents/devoir.txt
+  233  ls projet/documents
+  234  ls Projet/Documents
+  235  tree
+  236  ls
+  237  hostnamectl
+  238  ip addr
+  239  systemctl status
+  240  sudo apt update
+  241  # Installer Ansible
+  242  sudo apt install -y ansible
+  243  python3 -m pip install --user "pywinrm[credssp]"
+  244  export PATH="$HOME/.local/bin:$PATH"
+  245  python3 -c "import winrm; print('pywinrm ok')"
+  246  ssh-keygen -t ed25519 -f keys/siteA_id_ed25519 -N ""
+  247  ssh-copy-id -i keys/siteA_id_ed25519.pub admin@192.168.10.10
+  248  ansible --version
+  249  cls
+  250  clear
+  251  mkdir -p MC01_ansible /{inventory/group_vars,playbooks,roles/baseline/tasks,roles,baseline/default/vault}
+  252  cd MC01_ansible
+  253  [defaults]
+  254  inventory = inventory/hosts.yml
+  255  pzd
+  256  pwd
+  257  whoami
+  258  ansible --version
+  259  mkdir -p ~/MC01_ansible/inventory/group_vars
+  260  mkdir -p ~/MC01_ansible/playbooks
+  261  mkdir -p ~/MC01_ansible/roles/baseline/tasks
+  262  mkdir -p ~/MCO1_ansible/roles/baseline/defaults
+  263  mkdir -p ~/MC01_ansible/roles/baseline/handlers
+  264  mkdir -p ~/MC01_ansible/vault
+  265  nano ansible.cfg
+  266  cat ansible.cfg
+  267  nano ansible.cfg
+  268  nano inventory/hosts.yml
+  269  cat inventory/hosts.yml
+  270  nano inventory/group_vars/all.yml
+  271  nano inventory/linux.yml
+  272  nano inventory/windows.yml
+  273  cd ~/MC01_ansible
+  274  ls -R inventory
+  275  ls inventory/group_vars
+  276  nano inventory/group_
+  277  nano inventory/group_vars/linux.yml
+  278  nano inventory/group_vars/windows.yml 
+  279  ls inventory/group_vars
+  280  ansible-inventory --graph
+  281  cd ~/MC01_ansible
+  282  nano roles/baseline/defaults/main.yml
+  283  nano roles/baseline/tasks/main.yml
+  284  sudo apt update && sudo apt upgrade -y
+  285  update apt debian
+  286  debian
+  287  which wg
+  288  which wg-quick
+  289  sudo apt update
+  290  which wg
+  291  sudo wg show
+  292  which wg
+  293  which wg-quick
+  294  wg --version
+  295  dpkg -l | grep wireguard
+  296  sudo cat /etc/wireguard/wg0.conf
+  297  wg genkey | tee privatekey | wg pubkey > publickey
+  298  cat privatekey
+  299  cat publickey
+  300  PrivateKey = ta_cle_privee
+  301  PrivateKey = IMp8UZBUK70TDQa/jwKDdChIkcbHXc89QxK5ipURz30=
+  302  sudo nano /etc/wireguard/wg0.conf
+  303  sudo wg-quick up wg0
+  304  sudo cat /etc/wireguard/wg0.conf
+  305  endpoint = 192.0.2.2:51820
+  306  sudo cat /etc/wireguard/wg0.conf
+  307  endpoint = 192.0.2.2:51820 
+  308  ls -l /wireguard/wg0.conf
+  309  sudo ls -la /etc/wireguard
+  310  sudo nano /etc/wireguard/wg0.conf
+  311  hostname -I
+  312  sudo cat /etc/wireguard/wg0.conf
+  313  ansible --version 
+  314  mkdir -p loginord-infra/{inventory,group_vars,host_vars,roles/baseline/{tasks,defaults,handlers,templates},vault}
+  315  cd loginord-infra
+  316  tree
+  317  nano inventory/hosts.yml
+  318  nano group_vars/all.yml
+  319  nano group_vars/windows.yml
+  320  nano roles/baseline/tasks/main.yml
+  321  nano site.yml
+  322  nano ansible.cfg
+  323  ansible-inventory --list
+  324  ansible all -m ping
+  325  wsl -d Ubuntu
+  326  sudo apt update
+  327  sudo apt upgrade -y
+  328  sudo apt install golang-go -y
+  329  go version
+  330  wsl -d Ubuntu
+  331  sudo apt update
+  332  sudo apt upgrade -y
+  333  sudo apt install nfs-kernel-server -y
+  334  sudo mkdir -p /srv/nfs/partage
+  335  sudo chown nobody:nogroup /srv/nfs/partage
+  336  sudo chmod 777 /srv/nfs/partage
+  337  sudo nano /etc/exports
+  338  sudo exportfs -ra
+  339  sudo exportfs -v
+  340  sudo apt update
+  341  sudo apt install nfs-common -y
+  342  sudo mkdir -p /mnt/partage
+  343  sudo mount 192.168.1.10:/srv/nfs/partage /mnt/partage
+  344  df -h
+  345  sudo touch /mnt/partage/test.txt
+  346  ls -l /srv/nfs/partage
+  347  sudo touch /mnt/partage/test.txt
+  348  ls -l /srv/nfs/partage
+  349  sudo exportfs -v
+  350  sudo systemctl status nfs-kernel-server
+  351  sudo apt install nfs-common -y
+  352  sudo mkdir -p /mnt/partage
+  353  sudo mount -t nfs -o vers=4 127.0.0.1:/srv/nfs/partage /mnt/partage
+  354  sudo touch /mnt/partage/test.txt
+  355  ls -l /srv/nfs/partage
+  356  df -hT | grep nfs
+  357  findmnt /mnt/partage
+  358  showmount -e 127.0.0.1
+  359  sudo touch /mnt/partage/test-nfs.txt
+  360  ls -la /mnt/partage
+  361  df -hT | grep nfs
+  362  sudo nano /etc/exports
+  363  sudo exportfs -ra
+  364  sudo systemctl restart nfs-kernel-server
+  365  sudo exportfs -v
+  366  sudo mount -t nfs -o vers=4 127.0.0.1:/srv/nfs/partage /mnt/partage
+  367  cat /etc/exports
+  368  ls -ld /srv/nfs/partage
+  369  sudo exportfs -v
+  370  sudo nano /etc/exports
+  371  sudo exportfs -ra
+  372  sudo nano /etc/exports
+  373  sudo exportfs -ra
+  374  sudo apt update
+  375  sudo apt install -y nfs-kernel-server nfs-common
+  376  dpkg  -1 | grep nfs
+  377  sudo dpkg --configure -a
+  378  sudo apt --fix-broken install
+  379  sudo apt update
+  380  sudo apt upgrade
+  381  dpkg --version
+  382  dkpg -1 | grep nfs
+  383  systemctl status nfs-kernel-server
+  384  ss -lntup | grep -E "2049|rpc"
+  385  rpcinfo -p localhost
+  386  sudo mkdir -p /srv/nfs/b3
+  387  sudo chmod 755 /srv/nfs/b3
+  388  ls -la /srv/nfs/
+  389  stat /srv/nfs/b3
+  390  echo "Fichier de test NFS - B3 Informatique" | sudo tee /srv/nfs/b3/readme.txt
+  391  sudo dd if=/dev/urandom of=/srv/nfs/b3/data_random.bin bs=1M count=5
+  392  sudo cp /etc/hostname /srv/nfs/b3/hostname_server.txt
+  393  sha256sum /srv/nfs/b3/* | sudo tee /srv/nfs/b3/checksums.sha256
+  394  ls -lh /srv/nfs/b3/
+  395  sudo nano /etc/exports
+  396  sudo exportfs -rav
+  397  sudo nano /etc/exports
+  398  sudo exportfs -rav
+  399  sudo exportfs -v
+  400  cat -n /etc/exports
+  401  sudo nano /etc/exports
+  402  sudo mkdir -p /srv/nfs/b3
+  403  sudo chmod 777 /srv/nfs/b3
+  404  sudo exportfs -rav
+  405  sudo exportfs -v
+  406  showmount -e 127.0.0.1
+  407  /srv/nfs/b3 127.0.0.1
+  408  showmount -e localhost
+  409  showmount -e 192.168.1.10
+  410  ip -4 addr
+  411  showmount -e 127.0.0.1
+  412  hostname -I
+  413  ip -4 addr
+  414  showmount -e 172.25.72.222
+  415  sudo mkdir -p /mnt/partage
+  416  sudo mount -t nfs 127.0.0.1:/srv/nfs/b3 /mnt/partage
+  417  df -hT | grep nfs
+  418  showmount -e 172.25.75.222
+  419  sudo service rpcbind status
+  420  sudo service nfs-kernel-server status
+  421  hostname -I
+  422  showmount -e 172.25.72.222
+  423  sudo exportfs -v
+  424  127.0.0.1:/srv/nfs/b3
+  425  findmnt /mnt/partage
+  426  sudo touch /mnt/partage/test-nfs.txt
+  427  ls -l /srv/nfs/b3
+  428  echo "Test NFS réussi" | sudo tee /mnt/partage/test-nfs.txt
+  429  cat /srv/nfs/b3/test-nfs.txt
+  430  ls -lh /mnt/nfs-b3
+  431  cat /mnt/nfs-b3/readme.txt
+  432  ls -lh /mnt/partage
+  433  sudo touch /mnt/partage/readme.txt
+  434  echo "Mon partage NFS fonctionne" | sudo tee /mnt/partage/readme.txt
+  435  sudo chmod 777 /srv/nfs/b3
+  436  ls -ld /srv/nfs/b3
+  437  touch /mnt/partage/readme.txt
+  438  echo "Mon partage NFS fonctionne" > /mnt/partage/readme.txt
+  439  ls -ld /srv/nfs/b3
+  440  sudo chmod 777 /srv/nfs/b3
+  441  cat /etc/exports
+  442  sudo nano /etc/exports
+  443  sudo exportfs -rav
+  444  sudo exportfs -v
+  445  mkdir -p ~/b3-storage
+  446  cd ~/b3-storage
+  447  mkdir -p captures commandes incidents
+  448  mkdir -p ~/b3-storage
+  449  cd ~/b3-storage
+  450  mkdir -p captures commandes incidents
+  451  pwd
+  452  ls -la
+  453  sudo apt update
+  454  sudo apt install -y nfs-kernel-server nfs-common
+  455  dpkg -l | grep nfs
+  456  systemctl status nfs-kernel-server
+  457  sudo apt install -y nfs-kernel-server nfs-common
+  458  dpkg -l | grep nfs
+  459  sudo mkdir -p /srv/nfs/b3
+  460  sudo chmod 755 /srv/nfs/b3
+  461  ls -la /srv/nfs/
+  462  stat /srv/nfs/b3
+  463  echo "Fichier de test NFS - B3 Informatique" | sudo tee /srv/nfs/b3/readme.txt
+  464  sudo dd if=/dev/urandom of=/srv/nfs/b3/data_random.bin bs=1M count=5
+  465  sudo cp /etc/hostname /srv/nfs/b3/hostname_server.txt
+  466  sha256sum /srv/nfs/b3/* | sudo tee /srv/nfs/b3/checksums.sha256
+  467  ls -lh /srv/nfs/b3/
+  468  sudo nano /etc/exports
+  469  sudo exportfs -rav
+  470  sudo exportfs -v
+  471  hostnamectl
+  472  # Interfaces réseau et adresses IP
+  473  ip addr show
+  474  df -h
+  475  lsblk
+  476  docker --version
+  477  mkdir -p ~/b3-storage
+  478  cd ~/b3-storage
+  479  mkdir -p captures commandes incidents
+  480  pwd
+  481  ls -la
+  482  sudo apt update
+  483  sudo apt install -y nfs-kernel-server nfs-common
+  484  dpkg -l | grep nfs
+  485  systemctl status nfs-kernel-server
+  486  sudo apt install -y nfs-kernel-server nfs-common
+  487  rpcinfo -p localhost
+  488  sudo mkdir -p /srv/nfs/b3
+  489  sudo chmod 755 /srv/nfs/b3
+  490  ls -la /srv/nfs/
+  491  stat /srv/nfs/b3
+  492  echo "Fichier de test NFS - B3 Informatique" | sudo tee /srv/nfs/b3/readme.txt
+  493  sudo dd if=/dev/urandom of=/srv/nfs/b3/data_random.bin bs=1M count=5
+  494  sudo cp /etc/hostname /srv/nfs/b3/hostname_server.txt
+  495  sha256sum /srv/nfs/b3/* | sudo tee /srv/nfs/b3/checksums.sha256
+  496  ls -lh /srv/nfs/b3/
+  497  sudo nano /etc/exports
+  498  sudo exportfs -rav
+  499  sudo exportfs -v
+  500  showmount -e localhost
+  501  sudo mkdir -p /mnt/nfs-b3
+  502  ls -la /mnt/nfs-b3
+  503  sudo mount -t nfs localhost:/srv/nfs/b3 /mnt/nfs-b3
+  504  mount | grep nfs
+  505  df -h | grep nfs
+  506  findmnt --type nfs
+  507  ls -lh /mnt/nfs-b3/
+  508  cat /mnt/nfs-b3/readme.txt
+  509  echo "Écrit depuis le client NFS" | sudo tee /mnt/nfs-b3/client_test.txt
+  510  ls -la /srv/nfs/b3/client_test.txt
+  511  cat /srv/nfs/b3/client_test.txt
+  512  ls -la /srv/nfs/b3/
+  513  showmount -e localhost
+  514  echo "Écrit depuis le client NFS" | sudo tee /mnt/nfs-b3/client_test.txt
+  515  ls -la /srv/nfs/b3/client_test.txt
+  516  cat /srv/nfs/b3/client_test.txt
+  517  findmnt /mnt/nfs-b3
+  518  ls -la /srv/nfs/b3/
+  519  sudo chown "$(id -u):$(id -g)" /srv/nfs/b3
+  520  echo "Écrit depuis le client NFS - $(date)" > /mnt/nfs-b3/client_test.txt
+  521  ls -la /srv/nfs/b3/client_test.txt
+  522  cat /srv/nfs/b3/client_test.txt
+  523  sha256sum /mnt/nfs-b3/data_random.bin
+  524  sha256sum /srv/nfs/b3/data_random.bin
+  525  cd /mnt/nfs-b3/
+  526  sha256sum -c checksums.sha256
+  527  cd /srv/nfs/b3
+  528  sudo sha256sum data_random.bin hostname_server.txt readme.txt test-nfs.txt | sudo tee checksums.sha256
+  529  cd /mnt/nfs-b3
+  530  sha256sum -c checksums.sha256
+  531  showmount -e localhost
+  532  findmnt --type nfs
+  533  findmnt --type nfsd
+  534  cat /mnt/nfs-b3/readme.txt
+  535  ls -l /mnt/nfs-b3/client_test.txt
+  536  ls -l /srv/nfs/b3/client_test.txt
+  537  findmnt /mnt/nfs-b3
+  538  systemctl status nfs-kernel-server
+  539  cat /etc/exports
+  540  sudo exportfs -v
+  541  sudo exportfs -rav
+  542  ls -la /srv/nfs/b3/
+  543  id
+  544  stat /mnt/nfs-b3/readme.txt
+  545  sudo exportfs -v
+  546  sudo cat /mnt/nfs-b3/readme.txt
+  547  sudo touch /srv/nfs/b3/root_file.txt
+  548  sudo chmod 600 /srv/nfs/b3/root_file.txt
+  549  sudo cat /mnt/nfs-b3/root_file.txt
+  550  sudo stat /mnt/nfs-b3/root_file.txt
+  551  sudo cat /srv/nfs/b3/root_file.txt
+  552  hostnamectl
+  553  ip addr show
+  554  df -h
+  555  lsblk
+  556  docker --version 
+  557  mkdir -p  
+  558  mkdir -p ~/b3-storage
+  559  cd ~/b3-storage
+  560  kdir -p captures commandes incidents
+  561  pwd
+  562  ls -la
+  563  sudo apt update
+  564  sudo apt install -y nfs-kernel-server nfs-common
+  565  dpkg -l | grep nfs
+  566  systemctl status nfs-kernel-server
+  567  ss -lntup | grep -E "2049|rpc"
+  568  rpcinfo -p localhost
+  569  sudo mkdir -p /srv/nfs/b3
+  570  sudo chmod 755 /srv/nfs/b3
+  571  ls -la /srv/nfs/
+  572  stat /srv/nfs/b3
+  573  echo "Fichier de test NFS - B3 Informatique" | sudo tee /srv/nfs/b3/readme.txt
+  574  sudo dd if=/dev/urandom of=/srv/nfs/b3/data_random.bin bs=1M count=5
+  575  sudo cp /etc/hostname /srv/nfs/b3/hostname_server.txt
+  576  sha256sum /srv/nfs/b3/* | sudo tee /srv/nfs/b3/checksums.sha256
+  577  ls -lh /srv/nfs/b3/
+  578  sudo nano /etc/exports
+  579  sudo exportfs -rav
+  580  sudo exportfs -v
+  581  showmount -e localhost
+  582  sudo mkdir -p /mnt/nfs-b3
+  583  ls -la /mnt/nfs-b3
+  584  sudo mount -t nfs localhost:/srv/nfs/b3 /mnt/nfs-b3
+  585  sudo mount -t nfs4 localhost:/srv/nfs/b3 /mnt/nfs-b3
+  586  sudo mount -t nfs -o rw,hard,intr,timeo=600 localhost:/srv/nfs/b3 /mnt/nfs-b3
+  587  mount | grep nfs
+  588  df -h | grep nfs
+  589  findmnt --type nfs
+  590  cat /proc/mounts | grep nfs
+  591  findmnt --type nfs | tee ~/b3-storage/captures/findmnt.txt
+  592  ls -lh /mnt/nfs-b3/
+  593  cat /mnt/nfs-b3/readme.txt
+  594  diff /srv/nfs/b3/readme.txt /mnt/nfs-b3/readme.txt
+  595  echo "Écrit depuis le client NFS - $(date)" | sudo tee /mnt/nfs-b3/client_test.txt
+  596  echo "Écrit depuis le client NFS - $(date)" | sudo tee /srv/nfs/b3/client_test.txt
+  597  ls -la /srv/nfs/b3/client_test.txt
+  598  cat /srv/nfs/b3/client_test.txt
+  599  sudo dd if=/dev/zero of=/mnt/nfs-b3/test_write.bin bs=1M count=10
+  600  sudo dd if=/dev/zero of=/srv/nfs/b3/test_write.bin bs=1M count=10
+  601  ls -lh /mnt/nfs-b3/
+  602  sha256sum /mnt/nfs-b3/data_random.bin
+  603  sha256sum /srv/nfs/b3/data_random.bin
+  604  cd /mnt/nfs-b3/ && sha256sum -c checksums.sha256
+  605  cd /mnt/nfs-b3/
+  606  sha256sum checksums.sha256
+  607  sha256sum client_test.txt
+  608  cat checksums.sha256
+  609  sha256sum /mnt/nfs-b3/client_test.txt
+  610  sha256sum /srv/nfs/b3/client_test.txt
+  611  showmount -e localhost
+  612  findmnt --type nfs
+  613  mount | grep nfs
+  614  df -h | grep nfs
+  615  sudo mount -t nfs localhost:/srv/nfs/b3 /mnt/nfs-b3
+  616  findmnt --type nfs
+  617  findmnt --type nfs4
+  618  ls -lh /mnt/nfs-b3/
+  619  cat /mnt/nfs-b3/readme.txt
+  620  echo "Test écriture NFS réussi - $(date)" > /mnt/nfs-b3/test_ecriture.txt
+  621  ls -l /mnt/nfs-b3/test_ecriture.txt
+  622  cat /mnt/nfs-b3/test_ecriture.txt
+  623  ls -l /srv/nfs/b3/test_ecriture.txt
+  624  cat /srv/nfs/b3/test_ecriture.txt
+  625  sudo apt update
+  626  sudo apt install -y samba smbclient
+  627  systemctl status smbd
+  628  systemctl status nmbd
+  629  sudo mkdir -p /srv/samba/b3
+  630  sudo groupadd b3-students
+  631  sudo chown root:b3-students /srv/samba/b3
+  632  sudo chmod 2770 /srv/samba/b3
+  633  sudo ss -lntup | grep -E "445|139|137|138"
+  634  sudo cp /etc/samba/smb.conf /etc/samba/smb.conf.bak
+  635  ls -la /srv/samba/
+  636  sudo nano /etc/samba/smb.conf
+  637  testparm
+  638  testparm -v 2>/dev/null | head -50
+  639  testparm
+  640  sudo useradd -m -s /bin/bash etudiant
+  641  sudo usermod -aG b3-students etudiant
+  642  sudo smbpasswd -a etudiant
+  643  sudo smbpasswd -e etudiant
+  644  sudo systemctl restart smbd
+  645  systemctl status smbd
+  646  sudo ss -lntup | grep smbd
+  647  smbclient -L localhost -U etudiant
+  648  smbclient //localhost/b3 -U etudiant
+  649  cat /tmp/recup.txt
+  650  hostname -I
+  651  ls -l /srv/samba/b3/test_samba/
+  652  sudo ls -l /srv/samba/b3/test_samba/
+  653  ls -la /srv/samba/b3/
+  654  sudo ls -la /srv/samba/b3/
+  655  groups etudiant
+  656  id etudiant
+  657  testparm 2>/dev/null | grep -A5 "\[b3\]"
+  658  sudo apt install -y targetcli-fb
+  659  sudo apt install -y open-iscsi
+  660  sudo systemctl start targetclid
+  661  sudo systemctl start iscsid
+  662  systemctl status targetclid
+  663  systemctl status iscsid
+  664  sudo systemctl enable --now iscsid
+  665  sudo cat /etc/iscsi/initiatorname.iscsi
+  666  INITIATOR_IQN=$(sudo grep ^InitiatorName /etc/iscsi/initiatorname.iscsi | cut -d= -f2)
+  667  echo "Mon IQN : $INITIATOR_IQN"
+  668  sudo mkdir -p /srv/iscsi
+  669  ls -ld /srv/iscsi
+  670  sudo fallocate -l 2G /srv/iscsi/lun0.img
+  671  ls -lh /srv/iscsi/lun0.img
+  672  sudo targetcli
+  673  sudo iscsiadm --mode discovery --type sendtargets --portal 127.0.0.1
+  674  sudo iscsiadm --mode node --op show | more
+  675  sudo iscsiadm --mode node --targetname iqn.2026-11.com.b3lab:target01 --portal 127.0.0.1:3260 --login
+  676  sudo iscsiadm --mode session
+  677  lsblk
+  678  sudo dmesg | tail -20 | grep -E "sd[b-z]|scsi|iscsi"
+  679  ls -la /dev/sd*
+  680  sudo mkfs.ext4 /dev/sdg
+  681  sudo mkdir -p /mnt/iscsi-lun
+  682  ls -ld /mnt/iscsi-lun
+  683  sudo mount /dev/sdg /mnt/iscsi-lun
+  684  df -h | grep sdg
+  685  lsblk
+  686  echo "Stockage bloc iSCSI - B3 - $(date)" | sudo tee /mnt/iscsi-lun/test_iscsi.txt
+  687  cat /mnt/iscsi-lun/test_iscsi.txt
+  688  sudo dd if=/dev/zero of=/mnt/iscsi-lun/test_perf.bin bs=1M count=100 conv=fdatasync
+  689  df -h /mnt/iscsi-lun
+  690  mkdir -p ~/b3-storage/{NFS,SAMBA,ISCSI,CAPTURES,DOCUMENTATION}
+  691  nano ~/b3-storage/DOCUMENTATION/commandes.txt
+  692  history -a
+  693  history > ~/b3-storage/DOCUMENTATION/historique-commandes.txt
+  694  mkdir -p ~/b3-storage/{NFS,SAMBA,ISCSI,CAPTURES,DOCUMENTATION}
+  695  ls -R ~/b3-storage
+  696  cat ~/b3-storage/DOCUMENTATION/commandes.txt
+  697  nano ~/b3-storage/DOCUMENTATION/commandes.txt
+  698  tail -30 ~/b3-storage/DOCUMENTATION/commandes.txt
+  699  tail -25 ~/b3-storage/DOCUMENTATION/commandes.txt
+  700  df -h | grep sdg
+  701  ```
+
+Puis laisser les titres et commandes suivants en dehors du bloc de code.
+
+La structure doit être :
+
+```markdown
+  702  ### Vérifier
+  703  ```bash
+df -h | grep sdg
+  704  nano ~/b3-storage/DOCUMENTATION/commandes.txt
+  705  tail -25 ~/b3-storage/DOCUMENTATION/commandes.txt
+  706  nano ~/b3-storage/DOCUMENTATION/commandes.txt
+  707  tail -35 ~/b3-storage/DOCUMENTATION/commandes.txt
+  708  nano ~/b3-storage/DOCUMENTATION/commandes.txt
+  709  sudo dd if=/dev/zero of=/mnt/iscsi-lun/test_perf.bin bs=1M count=100 conv=fdatasync
+  710  lsblk
+  711  df -h /mnt/iscsi-lun
+  712  history > ~/b3-storage/DOCUMENTATION/historique-commandes.txt

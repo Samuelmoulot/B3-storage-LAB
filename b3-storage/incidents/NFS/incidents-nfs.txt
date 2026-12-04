@@ -1,0 +1,57 @@
+JOURNAL DES INCIDENTS — TP STOCKAGE ET SAUVEGARDE
+PARTIE : NFS
+
+1. INCIDENT : Erreur de commande
+Problème :
+La commande kdir a été utilisée à la place de mkdir.
+
+Solution :
+Utiliser la bonne commande :
+mkdir -p nom_repertoire
+
+2. INCIDENT : Erreur dans /etc/exports
+Problème :
+Une ancienne entrée incorrecte a été ajoutée dans le fichier /etc/exports :
+formation@leslebreton.com
+
+Conséquence :
+exportfs -rav affichait une erreur.
+
+Solution :
+Corriger /etc/exports et conserver la ligne correcte :
+/srv/nfs/b3 127.0.0.1(rw,sync,no_subtree_check)
+
+Puis appliquer :
+sudo exportfs -rav
+sudo exportfs -v
+
+3. INCIDENT : Permission refusée sur NFS
+Problème :
+L'écriture dans /mnt/nfs-b3/client_test.txt
+et test_write.bin a échoué avec Permission denied.
+
+Cause :
+Les permissions du dossier partagé et la règle root_squash limitaient les accès.
+
+Vérification :
+ls -la /srv/nfs/b3
+stat /srv/nfs/b3
+
+4. INCIDENT : Vérification du montage NFS
+Problème :
+findmnt --type nfs ne retournait aucun résultat.
+
+Cause :
+Le partage était monté en NFS version 4 (nfs4).
+
+Solution :
+Utiliser :
+findmnt --type nfs4
+
+Autres vérifications :
+mount | grep nfs
+df -h | grep nfs
+
+BILAN :
+Le partage NFS a finalement été monté et testé.
+La lecture et l'écriture ont été vérifiées.

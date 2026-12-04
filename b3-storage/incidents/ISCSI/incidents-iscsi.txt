@@ -1,0 +1,77 @@
+JOURNAL DES INCIDENTS — TP STOCKAGE ET SAUVEGARDE
+PARTIE : iSCSI
+
+1. INCIDENT : Vérification des services
+
+Problème :
+Il fallait vérifier que les services targetclid et iscsid fonctionnaient correctement.
+
+Commandes utilisées :
+sudo systemctl start targetclid
+sudo systemctl start iscsid
+
+Vérification :
+systemctl status targetclid
+systemctl status iscsid
+
+Résultat :
+Les deux services étaient actifs.
+
+2. INCIDENT : Identification du disque iSCSI
+
+Problème :
+Il fallait identifier le nouveau disque créé par le target iSCSI.
+
+Solution :
+Utiliser les commandes :
+lsblk
+ls -la /dev/sd*
+sudo dmesg | tail -20
+
+Résultat :
+Le disque /dev/sdg de 2 Go a été détecté.
+
+3. INCIDENT : Formatage du disque
+
+Opération réalisée :
+Formatage du disque iSCSI en ext4.
+
+Commande :
+sudo mkfs.ext4 /dev/sdg
+
+Attention :
+Cette commande efface les données présentes sur le disque ciblé.
+
+4. INCIDENT : Montage du disque
+
+Problème :
+Il fallait rendre le disque accessible dans le système Linux.
+
+Solution :
+sudo mkdir -p /mnt/iscsi-lun
+sudo mount /dev/sdg /mnt/iscsi-lun
+
+Vérification :
+df -h /mnt/iscsi-lun
+lsblk
+
+Résultat :
+Le disque a été monté correctement.
+
+5. VALIDATION DU STOCKAGE iSCSI
+
+Test d'écriture :
+Création du fichier test_iscsi.txt.
+
+Test de performance :
+sudo dd if=/dev/zero of=/mnt/iscsi-lun/test_perf.bin bs=1M count=100 conv=fdatasync
+
+Résultat obtenu :
+100 MiB copiés.
+Vitesse mesurée : environ 99 MB/s.
+
+BILAN :
+Le target iSCSI a été créé.
+L'initiateur s'est connecté avec succès.
+Le disque de 2 Go a été détecté, formaté et monté.
+Les tests d'écriture et de performance ont réussi.

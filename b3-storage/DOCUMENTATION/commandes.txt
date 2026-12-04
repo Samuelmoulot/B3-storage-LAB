@@ -1,0 +1,355 @@
+# FICHE DE RÉVISION — TP STOCKAGE ET SAUVEGARDE
+**Ubuntu / Linux — NFS, SMB (Samba) et iSCSI**
+
+---
+
+## 1. COMMANDES GÉNÉRALES LINUX
+
+```bash
+hostname
+hostnamectl
+ip addr show
+ip route
+df -h
+lsblk
+pwd
+ls -la
+id
+groups etudiant
+stat fichier
+mkdir -p nom_repertoire
+cat nom_fichier
+```
+
+## 2. NFS — NETWORK FILE SYSTEM
+
+### Installation
+```bash
+sudo apt update
+sudo apt install -y nfs-kernel-server nfs-common
+dpkg -l | grep nfs
+```
+
+### Vérifier le service
+```bash
+systemctl status nfs-kernel-server
+ss -lntup | grep -E "2049|rpc"
+rpcinfo -p localhost
+```
+
+### Créer le partage
+```bash
+sudo mkdir -p /srv/nfs/b3
+sudo chmod 755 /srv/nfs/b3
+ls -la /srv/nfs/
+stat /srv/nfs/b3
+```
+
+### Configurer les exports
+```bash
+sudo nano /etc/exports
+```
+
+Ligne à ajouter :
+```text
+/srv/nfs/b3 127.0.0.1(rw,sync,no_subtree_check)
+```
+
+Appliquer la configuration :
+```bash
+sudo exportfs -rav
+sudo exportfs -v
+```
+
+### Lister les partages
+```bash
+showmount -e localhost
+```
+
+### Monter le partage
+```bash
+sudo mkdir -p /mnt/nfs-b3
+sudo mount -t nfs localhost:/srv/nfs/b3 /mnt/nfs-b3
+```
+
+### Vérifier le montage
+```bash
+mount | grep nfs
+df -h | grep nfs
+findmnt --type nfs4
+cat /proc/mounts | grep nfs
+```
+
+### Tester la lecture et l'écriture
+```bash
+ls -lh /mnt/nfs-b3/
+cat /mnt/nfs-b3/readme.txt
+
+echo "Test écriture NFS réussi - $(date)" | sudo tee /mnt/nfs-b3/test_ecriture.txt
+
+sudo ls -l /srv/nfs/b3/
+cat /srv/nfs/b3/test_ecriture.txt
+```
+
+### Vérifier l'intégrité
+```bash
+sha256sum /mnt/nfs-b3/client_test.txt
+sha256sum /srv/nfs/b3/client_test.txt
+```
+
+### Diagnostic NFS
+```bash
+systemctl status nfs-kernel-server
+sudo exportfs -rav
+sudo exportfs -v
+cat /etc/exports
+id
+stat /mnt/nfs-b3/readme.txt
+```
+
+---
+
+## 3. SMB / SAMBA
+
+### Installation
+```bash
+sudo apt install -y samba smbclient
+```
+
+### Vérifier les services et les ports
+```bash
+systemctl status smbd
+systemctl status nmbd
+sudo ss -lntup | grep -E "445|139|137|138"
+```
+
+### Sauvegarder la configuration
+```bash
+sudo cp /etc/samba/smb.conf /etc/samba/smb.conf.bak
+```
+
+### Créer le dossier partagé
+```bash
+sudo mkdir -p /srv/samba/b3
+sudo groupadd b3-students
+sudo chown root:b3-students /srv/samba/b3
+sudo chmod 2770 /srv/samba/b3
+ls -la /srv/samba/
+```
+
+### Configurer Samba
+```bash
+sudo nano /etc/samba/smb.conf
+```
+
+Configuration :
+```ini
+[global]
+server string = Serveur Samba B3
+log file = /var/log/samba/log.%m
+max log size = 1000
+logging = file
+server role = standalone server
+
+[b3]
+comment = Partage B3 Informatique
+path = /srv/samba/b3
+browseable = yes
+read only = no
+valid users = @b3-students
+create mask = 0660
+directory mask = 0770
+```
+
+### Vérifier la configuration
+```bash
+testparm
+testparm -v 2>/dev/null | head -50
+```
+
+### Créer l'utilisateur Samba
+```bash
+sudo useradd -m -s /bin/bash etudiant
+sudo usermod -aG b3-students etudiant
+sudo smbpasswd -a etudiant
+sudo smbpasswd -e etudiant
+```
+
+### Vérifier les groupes
+```bash
+groups etudiant
+id etudiant
+```
+
+### Redémarrer Samba
+```bash
+sudo systemctl restart smbd
+systemctl status smbd
+sudo ss -lntup | grep smbd
+```
+
+### Lister les partages
+```bash
+smbclient -L localhost -U etudiant
+```
+
+### Se connecter au partage
+```bash
+smbclient //localhost/b3 -U etudiant
+```
+
+Commandes dans l'interface Samba :
+```text
+ls
+mkdir test_samba
+cd test_samba
+put /etc/hostname hostname_client.txt
+ls
+get hostname_client.txt /tmp/recup.txt
+quit
+```
+
+Vérifier :
+```bash
+cat /tmp/recup.txt
+sudo ls -l /srv/samba/b3/test_samba/
+```
+
+---
+
+## 4. iSCSI — STOCKAGE BLOC
+
+### Installation
+```bash
+sudo apt install -y targetcli-fb
+sudo apt install -y open-iscsi
+```
+
+### Démarrer les services
+```bash
+sudo systemctl start targetclid
+sudo systemctl start iscsid
+
+systemctl status targetclid
+systemctl status iscsid
+
+sudo systemctl enable --now iscsid
+```
+
+### Récupérer l'IQN
+```bash
+sudo cat /etc/iscsi/initiatorname.iscsi
+
+INITIATOR_IQN=$(sudo grep ^InitiatorName /etc/iscsi/initiatorname.iscsi | cut -d= -f2)
+
+echo "Mon IQN : $INITIATOR_IQN"
+```
+
+Notre IQN :
+```text
+iqn.2004-10.com.ubuntu:01:ef43d8be4024
+```
+
+### Créer le backstore de 2 Go
+```bash
+sudo mkdir -p /srv/iscsi
+sudo fallocate -l 2G /srv/iscsi/lun0.img
+ls -lh /srv/iscsi/lun0.img
+```
+
+### Configurer le target
+```bash
+sudo targetcli
+```
+
+Commandes à exécuter dans l'interface `/>` :
+```text
+/backstores/fileio create lun0 /srv/iscsi/lun0.img 2G
+
+/iscsi create iqn.2026-11.com.b3lab:target01
+
+/iscsi/iqn.2026-11.com.b3lab:target01/tpg1/luns create /backstores/fileio/lun0
+
+/iscsi/iqn.2026-11.com.b3lab:target01/tpg1/acls create iqn.2004-10.com.ubuntu:01:ef43d8be4024
+
+exit
+```
+
+### Découvrir le target
+```bash
+sudo iscsiadm --mode discovery --type sendtargets --portal 127.0.0.1
+
+sudo iscsiadm --mode node --op show | more
+```
+
+Quitter `more` avec la touche `q`.
+
+### Se connecter au target
+```bash
+sudo iscsiadm --mode node --targetname iqn.2026-11.com.b3lab:target01 --portal 127.0.0.1:3260 --login
+```
+
+Vérifier la session :
+```bash
+sudo iscsiadm --mode session
+```
+
+### Identifier le disque
+```bash
+lsblk
+
+sudo dmesg | tail -20 | grep -E "sd[b-z]|scsi|iscsi"
+
+ls -la /dev/sd*
+```
+
+Notre disque iSCSI :
+```text
+/dev/sdg — 2 Go
+```
+
+### Formater le disque
+**Attention : cette commande efface les données du disque ciblé.**
+
+```bash
+sudo mkfs.ext4 /dev/sdg
+```
+
+### Créer le point de montage
+```bash
+sudo mkdir -p /mnt/iscsi-lun
+```
+
+### Monter le disque
+```bash
+sudo mount /dev/sdg /mnt/iscsi-lun
+```
+
+### Vérifier
+```bash
+df -h | grep sdg
+```
+### Tester l'écriture sur le disque iSCSI
+
+### Tester l'écriture sur le disque iSCSI
+```bash
+echo "Stockage bloc iSCSI - B3 - $(date)" | sudo tee /mnt/iscsi-lun/test_iscsi.txt
+cat /mnt/iscsi-lun/test_iscsi.txt
+
+
+### Tester les performances
+
+sudo dd if=/dev/zero of=/mnt/iscsi-lun/test_perf.bin bs=1M count=100 conv=fdatasync
+
+### Vérifier l'espace utilisé### Tester l'écriture sur le disque iSCSI
+```bash
+echo "Stockage bloc iSCSI - B3 - $(date)" | sudo tee /mnt/iscsi-lun/test_iscsi.txt
+cat /mnt/iscsi-lun/test_iscsi.txt### Tester l'écriture sur le disque iSCSI
+```bash
+echo "Stockage bloc iSCSI - B3 - $(date)" | sudo tee /mnt/iscsi-lun/test_iscsi.txt
+cat /mnt/iscsi-lun/test_iscsi.txt
+df -h /mnt/iscsi-lun
+
+### Vérifier les disques et les montages
+
+lsblk

@@ -1,0 +1,231 @@
+    1  cd ~/loginord-infra || exit
+    2  sudo apt update
+    3  sudo apt install -y nfs-kernel-server
+    4  dpkg -l | grep nfs
+    5  systemctl status nfs-kernel-server
+    6  sudo apt update
+    7  mkdir -p ~/b3-storage
+    8  cd ~/b3-storage
+    9  mkdir -p captures commandes incidents
+   10  pwd
+   11  ls -la
+   12  sudo apt update
+   13  su -
+   14  cd ~/b3storage/disks
+   15  ls -lh
+   16  sudo losetup -a
+   17  for 1 2 3 4; do sudo losetup -fp --show disk$i.img
+   18  for i in 1 2 3 4; do     sudo losetup -fP --show disk$i.img; done
+   19  sudo losetup -a
+   20  pwd
+   21  ls -lh
+   22  dor i in 1 2 3 4; do truncate -s 1G disk$i.img done
+   23  for i in 1 2 3 4; do truncate -s 1G disk$i.img done; ls -lh; 
+   24  truncate -s 1G disk1.img
+   25  truncate -s 1G disk2.img
+   26  truncate -s 1G disk3.img
+   27  truncate -s 1G disk4.img
+   28  ls -lh
+   29  ls -lh disk*.img
+   30  for 1 2 3 4; do sudo losetup -fP --show disk{i}.img; done
+   31  for i in 1 2 3 4; do sudo losetup -fP --show disk$i.img done
+   32  for i in 1 2 3 4; do     sudo losetup -fP --show disk$i.img; donefor i in 1 2 3 4; do
+   33  sudo losetup -a
+   34  for i in 1 2 3 4; do     sudo losetup -fP --show disk$i.img; done
+   35  sudo losetup -a
+   36  sudo losetup -d /dev/loop0
+   37  sudo losetup -a
+   38  lsblk -o NAME,SIZE,TYPE,MOUNTPOINT
+   39  sudo mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/loop1 /dev/loop2 --spare-devices=1 /dev/loop3
+   40  cat /proc/mdstat
+   41  sudo mdadm --detail /dev/md0
+   42  sudo mkfs.ext4 -L raid1data /dev/md0
+   43  sudo mkdir -p /mnt/raid1
+   44  sudo mount /dev/md0 /mnt/raid1
+   45  df -h /mnt/raid1
+   46  sudo dd if=/dev/urandom of=/mnt/raid1/test.bin bs=1M count=200 status=progress
+   47  ls -lh /mnt/raid1/
+   48  sha256sum /mnt/raid1/test.bin > ~/b3storage/ref.sha256
+   49  sudo mdadm /dev/md0 --fail /dev/loop2
+   50  cat /proc/mdstat
+   51  watch -n1 cat /proc/mdstat
+   52  sudo mdadm /dev/md0 --remove /dev/loop2
+   53  sudo mdadm --detail /dev/md0
+   54  sudo mdadm /dev/md0 --add /dev/loop4
+   55  cat /proc/mdstat
+   56  sha256sum -c ~/b3storage/ref.sha256
+   57  cat /proc/mdstat
+   58  sudo mdadm --detail /dev/md0
+   59  fio --version 
+   60  df -h /mnt/raid1
+   61  sudo fio --name=raid1-test --filename=/mnt/raid1/fio-test.bin --size=200M --rw=readwrite --bs=4k --direct=1 --ioengine=libaio --iodepth=16 --runtime=30 --time_based --group_reporting
+   62  df -h /mnt/raid1
+   63  ls -lh /mnt/raid1/
+   64  df -h /mnt/raid1
+   65  sudo rm /mnt/raid1/fio-test.bin
+   66  df -h /mnt/raid1
+   67  sudo fio --name=seq --filename=/mnt/raid1/fio.test --size=512M --rw=read --bs=1M --direct=1 --ioengine=libaio --iodepth=16 --runtime=30 --time_based --group_reporting
+   68  df -h /mnt/raid1
+   69  sdavid23@Debian23:~/b3storage/disks$ df -h /mnt/raid1
+   70  Sys. de fichiers Taille Utilisé Dispo Uti% Monté sur
+   71  ls -lh /mnt/raid1/
+   72  sudo fio --name=rand --filename=/mnt/raid1/fio.test --size=512M --rw=randread --bs=4k --direct=1 --ioengine=libaio --iodepth=32 --runtime=30 --time_based --group_reporting
+   73  df -h /mnt/raid1
+   74  sudo fio --name=randrw --filename=/mnt/raid1/fio.test --size=512M --rw=randrw --rwmixread=70 --bs=4k --direct=1 --ioengine=libaio --iodepth=32 --runtime=30 --time_based --group_reporting
+   75  sync; echo 3 | sudo tee /proc/sys/vm/drop_caches
+   76  sudo fio --name=seq --filename=/mnt/raid1/fio.test --size=512M --rw=read --bs=1M --direct=1 --ioengine=libaio --iodepth=16 --runtime=30 --time_based --group_reporting
+   77  sudo fio --name=rand --filename=/mnt/raid1/fio.test --size=512M --rw=randread --bs=4k --direct=1 --ioengine=libaio --iodepth=32 --runtime=30 --time_based --group_reporting
+   78  sudo fio --name=randrw --filename=/mnt/raid1/fio.test --size=512M --rw=randrw --rwmixread=70 --bs=4k --direct=1 --ioengine=libaio --iodepth=32 --runtime=30 --time_based --group_reporting
+   79  df -h
+   80  df -i
+   81  sudo du -sh /var/* | sort -h | tail
+   82  iostat -xz 2
+   83  sudo fio --name=randrw --filename=/mnt/raid1/fio.test --size=512M --rw=randrw --rwmixread=70 --bs=4k --direct=1 --ioengine=libaio --iodepth=32 --runtime=30 --time_based
+   84  sudo iotop -oPa
+   85  sudo fio --name=randrw --filename=/mnt/raid1/fio.test --size=512M --rw=randrw --rwmixread=70 --bs=4k --direct=1 --ioengine=libaio --iodepth=32 --runtime=30 --time_based
+   86  sudo iotop -oPa
+   87  sudo fio --name=randrw --filename=/mnt/raid1/fio.test --size=512M --rw=randrw --rwmixread=70 --bs=4k --direct=1 --ioengine=libaio --iodepth=32 --runtime=30 --time_based
+   88  sudo iotop -oPa
+   89  wsl -l -v
+   90  df -h
+   91  ls -lh /mnt/raid1
+   92  df -i
+   93  sudo du -sh /var/* | sort -h | tail
+   94  iostat -xz 2
+   95  sudo iotop -oPa
+   96  sudo nano /usr/local/bin/check_disk.sh
+   97  sudo chmod +x /usr/local/bin/check_disk.sh
+   98  sudo /usr/local/bin/check_disk.sh
+   99  sudo journalctl -t logger
+  100  df -h /mnt/raid1
+  101  sudo fallocate -l 30M /mnt/raid1/alerte-test.tmp
+  102  df -h /mnt/raid1
+  103  sudo /usr/local/bin/check_disk.sh
+  104  sudo journalctl -t logger -n 10 --no-pager
+  105  logger -t supervision "TEST ALERTE RAID1"
+  106  sudo journalctl -t supervision -n 5 --no-pager
+  107  sudo nano /usr/local/bin/check_disk.sh
+  108  sudo /usr/local/bin/check_disk.sh
+  109  sudo journalctl -t supervision -n 10 --no-pager
+  110  sudo crontab -e
+  111  sudo crontab -l
+  112  sudo systemctl status cron
+  113  sudo crontab -l
+  114  sudo rm /mnt/raid1/alerte-test.tmp
+  115  df -h /mnt/raid1
+  116  mkdir -p ~/b3storage/DOCUMENTATION
+  117  history > ~/b3storage/DOCUMENTATION/historique-commandes.txt
+  118  ls -lh ~/b3storage/DOCUMENTATION/
+  119  cat ~/b3storage/DOCUMENTATION/historique-commandes.txt
+  120  cp ~/b3storage/DOCUMENTATION/historique-commandes.txt ~/b3storage/DOCUMENTATION/historique-commandes-brut.txt
+  121  cat > ~/b3storage/DOCUMENTATION/historique-tp2-propre.txt <<'EOF'
+  122  ==================================================
+  123  TP STOCKAGE - JOUR 2
+  124  Historique des commandes - Moulot Samuel David
+  125  ==================================================
+  126  1. PREPARATION DES DISQUES
+  127  cd ~/b3storage/disks
+  128  pwd
+  129  ls -lh
+  130  truncate -s 1G disk1.img
+  131  truncate -s 1G disk2.img
+  132  truncate -s 1G disk3.img
+  133  truncate -s 1G disk4.img
+  134  ls -lh disk*.img
+  135  sudo losetup -fP --show disk1.img
+  136  sudo losetup -fP --show disk2.img
+  137  sudo losetup -fP --show disk3.img
+  138  sudo losetup -fP --show disk4.img
+  139  sudo losetup -a
+  140  lsblk -o NAME,SIZE,TYPE,MOUNTPOINT
+  141  2. CREATION DU RAID1
+  142  sudo mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/loop1 /dev/loop2 --spare-devices=1 /dev/loop3
+  143  cat /proc/mdstat
+  144  sudo mdadm --detail /dev/md0
+  145  sudo mkfs.ext4 -L raid1data /dev/md0
+  146  sudo mkdir -p /mnt/raid1
+  147  sudo mount /dev/md0 /mnt/raid1
+  148  df -h /mnt/raid1
+  149  3. TEST D'INTEGRITE ET SIMULATION DE PANNE
+  150  sudo dd if=/dev/urandom of=/mnt/raid1/test.bin bs=1M count=200 status=progress
+  151  ls -lh /mnt/raid1/
+  152  sha256sum /mnt/raid1/test.bin > ~/b3storage/ref.sha256
+  153  sudo mdadm /dev/md0 --fail /dev/loop2
+  154  cat /proc/mdstat
+  155  watch -n1 cat /proc/mdstat
+  156  sudo mdadm /dev/md0 --remove /dev/loop2
+  157  sudo mdadm --detail /dev/md0
+  158  sudo mdadm /dev/md0 --add /dev/loop4
+  159  cat /proc/mdstat
+  160  sudo mdadm --detail /dev/md0
+  161  sha256sum -c ~/b3storage/ref.sha256
+  162  4. TESTS DE PERFORMANCES AVEC FIO
+  163  fio --version
+  164  sudo fio --name=seq --filename=/mnt/raid1/fio.test --size=512M --rw=read --bs=1M --direct=1 --ioengine=libaio --iodepth=16 --runtime=30 --time_based --group_reporting
+  165  sudo fio --name=rand --filename=/mnt/raid1/fio.test --size=512M --rw=randread --bs=4k --direct=1 --ioengine=libaio --iodepth=32 --runtime=30 --time_based --group_reporting
+  166  sudo fio --name=randrw --filename=/mnt/raid1/fio.test --size=512M --rw=randrw --rwmixread=70 --bs=4k --direct=1 --ioengine=libaio --iodepth=32 --runtime=30 --time_based --group_reporting
+  167  sync
+  168  echo 3 | sudo tee /proc/sys/vm/drop_caches
+  169  5. SUPERVISION DU STOCKAGE
+  170  df -h
+  171  df -i
+  172  sudo du -sh /var/* | sort -h | tail
+  173  iostat -xz 2
+  174  sudo iotop -oPa
+  175  6. CREATION DU SCRIPT DE SURVEILLANCE
+  176  sudo nano /usr/local/bin/check_disk.sh
+  177  sudo chmod +x /usr/local/bin/check_disk.sh
+  178  sudo /usr/local/bin/check_disk.sh
+  179  7. TEST ET VERIFICATION DE L'ALERTE
+  180  sudo fallocate -l 30M /mnt/raid1/alerte-test.tmp
+  181  df -h /mnt/raid1
+  182  sudo /usr/local/bin/check_disk.sh
+  183  sudo journalctl -t supervision -n 10 --no-pager
+  184  logger -t supervision "TEST ALERTE RAID1"
+  185  sudo journalctl -t supervision -n 5 --no-pager
+  186  8. AUTOMATISATION AVEC CRON
+  187  sudo crontab -e
+  188  Ligne ajoutee dans la crontab :
+  189  */5 * * * * /usr/local/bin/check_disk.sh
+  190  sudo crontab -l
+  191  sudo systemctl status cron
+  192  9. NETTOYAGE DU FICHIER DE TEST
+  193  sudo rm /mnt/raid1/alerte-test.tmp
+  194  df -h /mnt/raid1
+  195  ==================================================
+  196  FIN DU TP STOCKAGE - JOUR 2
+  197  ==================================================
+  198  EOF
+  199  cat ~/b3storage/DOCUMENTATION/historique-tp2-propre.txt
+  200  ls -lh ~/b3storage/DOCUMENTATION/
+  201  mkdir -p ~/b3storage/DOCUMENTATION/TP2
+  202  mkdir -p ~/b3storage/DOCUMENTATION/TP3
+  203  ls -R ~/b3storage/DOCUMENTATION
+  204  hostname
+  205  pwd
+  206  sudo systemctl status ssh
+  207  sudo systemctl restart ssh 
+  208  sudo systemctl status ssh
+  209  df -h
+  210  cat /proc/mdstat
+  211  df -i
+  212  sdavid23@Debian23:~$ df -h
+  213  Sys. de fichiers Taille Utilisé Dispo Uti% Monté sur
+  214  udev               951M       0  951M   0% /dev
+  215  tmpfs              198M    1,3M  197M   1% /run
+  216  /dev/sda1           19G    8,1G  9,5G  46% /
+  217  tmpfs              987M     12K  987M   1% /dev/shm
+  218  tmpfs              5,0M    8,0K  5,0M   1% /run/lock
+  219  tmpfs              1,0M       0  1,0M   0% /run/credentials/systemd-journald.service
+  220  tmpfs              987M     16K  987M   1% /tmp
+  221  tmpfs              198M     92K  198M   1% /run/user/1000
+  222  /dev/md0           988M    713M  209M  78% /mnt/raid1
+  223  hostname -I
+  224  ip -br addr
+  225  sudo poweroff
+  226  New-Item -ItemType Directory -Force "$env:USERPROFILE\Documents\TP2"
+  227  New-Item -ItemType Directory -Force "$env:USERPROFILE\Documents\TP3"
+  228  New-Item -ItemType Directory -Force "$env:USERPROFILE\Documents\TP2"
+  229  New-Item -ItemType Directory -Force "$env:USERPROFILE\Documents\TP3"
+  230  exit
+  231  history > ~/b3storage/DOCUMENTATION/historique-tp3-brut.txt

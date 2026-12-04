@@ -1,0 +1,366 @@
+# TP4 — Commandes de stockage et sauvegarde
+
+Ces commandes reprennent la maquette réalisée sur Debian 13 : RAID5 sur fichiers loop, tests `fio`, Restic, rsync, NFS, Samba, iSCSI et remplacement d’un membre RAID.
+
+> **Maquette uniquement.** Les commandes RAID ci-dessous sont prévues pour les fichiers images du TP. Ne remplace pas `/dev/loopN` par un disque système ou un disque contenant des données. Vérifie toujours `lsblk`, `losetup -a` et `mdadm --detail` avant une opération. Les chemins et noms de services peuvent varier selon la distribution.
+
+## 0. Préparer l’environnement
+
+```bash
+cat /etc/os-release
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
+df -h /
+id
+command -v mdadm restic rsync fio
+command -v losetup || ls -l /usr/sbin/losetup
+```
+
+Installer uniquement les outils manquants, selon le besoin :
+
+```bash
+sudo apt update
+sudo apt install -y mdadm restic rsync fio nfs-kernel-server nfs-common samba smbclient targetcli-fb open-iscsi
+```
+
+## 1. Créer trois disques loop de 1 Gio
+
+```bash
+mkdir -p "$HOME/tp4-stockage/disques" "$HOME/tp4-stockage/resultats"
+
+for n in 1 2 3; do
+  f="$HOME/tp4-stockage/disques/disk${n}.img"
+  if [ -e "$f" ]; then
+    echo "Arrêt : $f existe déjà ; ne pas l'écraser."
+    exit 1
+  fi
+done
+
+for n in 1 2 3; do
+  truncate -s 1G "$HOME/tp4-stockage/disques/disk${n}.img"
+done
+
+for n in 1 2 3; do
+  sudo /usr/sbin/losetup --find --show "$HOME/tp4-stockage/disques/disk${n}.img"
+done
+
+sudo /usr/sbin/losetup -a | grep 'tp4-stockage/disques'
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
+```
+
+Note les trois périphériques affichés et vérifie qu’ils correspondent bien à `disk1.img`, `disk2.img` et `disk3.img`. Dans la séance, ils étaient `/dev/loop0`, `/dev/loop1` et `/dev/loop2`.
+
+## 2. Créer et monter le RAID5
+
+> La création et le formatage d’un RAID sont des opérations destructrices pour les périphériques sélectionnés. Continuer seulement après avoir vérifié que les membres sont bien les trois loop du TP.
+
+```bash
+sudo /usr/sbin/losetup -a | grep 'tp4-stockage/disques'
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
+```
+
+Si les périphériques sont toujours `/dev/loop0`, `/dev/loop1` et `/dev/loop2` :
+
+```bash
+sudo mdadm --create --verbose /dev/md0 \
+  --level=5 --raid-devices=3 --bitmap=internal \
+  /dev/loop0 /dev/loop1 /dev/loop2
+
+watch -n 2 cat /proc/mdstat
+```
+
+Quitter `watch` avec `Ctrl+C`, puis vérifier la fin de la synchronisation :
+
+```bash
+cat /proc/mdstat
+sudo mdadm --detail /dev/md0
+```
+
+Formater et monter le volume créé :
+
+```bash
+sudo /usr/sbin/mkfs.ext4 -L TP4_RAID5 /dev/md0
+sudo mkdir -p /mnt/tp4-data
+sudo mount /dev/md0 /mnt/tp4-data
+findmnt /mnt/tp4-data
+df -h /mnt/tp4-data
+```
+
+## 3. Mesurer les performances avec fio
+
+Créer un fichier de test pour la lecture séquentielle :
+
+```bash
+sudo fio --name=read-seq --filename=/mnt/tp4-data/fio-read.bin \
+  --size=512M --rw=read --bs=1M --direct=1 \
+  --ioengine=libaio --iodepth=16 --group_reporting \
+  --output="$HOME/tp4-stockage/resultats/fio-read-seq.txt"
+
+cat "$HOME/tp4-stockage/resultats/fio-read-seq.txt"
+```
+
+Écriture aléatoire 4 Kio avec quatre tâches et une profondeur de file de 32 :
+
+```bash
+sudo fio --name=write-rand-qd32 --rw=randwrite --bs=4k --size=64M \
+  --directory=/mnt/tp4-data --filename_format='fio-rand-qd32.$jobnum' \
+  --direct=1 --ioengine=libaio --iodepth=32 --numjobs=4 \
+  --group_reporting \
+  --output="$HOME/tp4-stockage/resultats/fio-write-rand-libaio.txt"
+
+cat "$HOME/tp4-stockage/resultats/fio-write-rand-libaio.txt"
+```
+
+Pour interpréter les résultats, relever débit, IOPS, latences (dont p95/p99) et profondeur réellement observée. Un test antérieur avec le moteur `psync` affichait `IO depths: 1=100%` : il ne représentait donc pas une profondeur 32 effective. Les résultats d’une VM et de disques loop ne sont pas ceux d’une baie physique.
+
+## 4. Créer des données et calculer leurs empreintes
+
+```bash
+mkdir -p /mnt/tp4-data/donnees
+printf 'Fichier de test du TP4 Stockage Jour 4\n' \
+  > /mnt/tp4-data/donnees/lecture.txt
+dd if=/dev/urandom of=/mnt/tp4-data/donnees/donnees-test.bin \
+  bs=1M count=8 status=progress
+
+(cd /mnt/tp4-data/donnees && sha256sum lecture.txt donnees-test.bin) \
+  | tee "$HOME/tp4-stockage/resultats/checksums-before.txt"
+df -h /mnt/tp4-data
+```
+
+## 5. Sauvegarder et restaurer avec Restic
+
+Créer un dépôt local et saisir le mot de passe sans l’inscrire dans l’historique de commandes :
+
+```bash
+umask 077
+read -rsp 'Mot de passe temporaire du dépôt Restic : ' RESTIC_PASSWORD
+printf '\n'
+printf '%s' "$RESTIC_PASSWORD" > "$HOME/tp4-stockage/restic.password"
+unset RESTIC_PASSWORD
+
+export RESTIC_REPOSITORY="$HOME/tp4-stockage/restic-repo"
+export RESTIC_PASSWORD_FILE="$HOME/tp4-stockage/restic.password"
+
+if [ -e "$RESTIC_REPOSITORY/config" ]; then
+  echo 'Dépôt déjà présent : pas de réinitialisation.'
+else
+  restic init
+fi
+```
+
+Sauvegarder le répertoire de données, vérifier le dépôt, puis afficher les snapshots :
+
+```bash
+restic backup /mnt/tp4-data/donnees
+restic snapshots
+restic check
+```
+
+Restauration dans un nouveau dossier, puis vérification des empreintes :
+
+```bash
+RESTORE="$HOME/tp4-stockage/restore-test"
+if [ -e "$RESTORE" ]; then
+  echo "Arrêt : $RESTORE existe déjà ; choisir un autre chemin."
+else
+  restic restore latest --target "$RESTORE"
+  FILE=$(find "$RESTORE" -type f -name lecture.txt -print -quit)
+  RESTORED_DIR=$(dirname "$FILE")
+  (cd "$RESTORED_DIR" && \
+    sha256sum -c "$HOME/tp4-stockage/resultats/checksums-before.txt")
+fi
+```
+
+Pour sauvegarder le volume entier, `lost+found` peut être inaccessible à un compte non privilégié. Dans cet exercice, le répertoire vide a été exclu :
+
+```bash
+restic backup --exclude='/mnt/tp4-data/lost+found' /mnt/tp4-data
+restic check
+restic snapshots
+```
+
+## 6. Tester une copie avec rsync
+
+La destination ci-dessous est locale et sert uniquement à tester la copie. Elle ne constitue pas un site distant.
+
+```bash
+DEST="$HOME/tp4-stockage/site-dr-test"
+mkdir -p "$DEST"
+
+rsync -av --dry-run /mnt/tp4-data/donnees/ "$DEST/"
+rsync -av /mnt/tp4-data/donnees/ "$DEST/"
+diff -qr /mnt/tp4-data/donnees/ "$DEST/"
+(cd "$DEST" && \
+  sha256sum -c "$HOME/tp4-stockage/resultats/checksums-before.txt")
+```
+
+## 7. Configurer un partage NFS local
+
+Exemple isolé sur loopback, avec la racine exportée comme racine NFSv4 :
+
+```bash
+sudo install -d -o "$(id -un)" -g "$(id -gn)" \
+  /mnt/tp4-data/partage-nfs
+EXPORT_LINE='/mnt/tp4-data 127.0.0.1(rw,sync,no_subtree_check,fsid=0)'
+grep -Fqx "$EXPORT_LINE" /etc/exports || \
+  echo "$EXPORT_LINE" | sudo tee -a /etc/exports >/dev/null
+
+sudo systemctl enable --now nfs-kernel-server
+sudo exportfs -rav
+sudo exportfs -v
+
+sudo mkdir -p /mnt/tp4-client
+sudo mount -t nfs4 127.0.0.1:/ /mnt/tp4-client
+printf 'Test NFS du TP4\n' > /mnt/tp4-client/partage-nfs/nfs.txt
+cat /mnt/tp4-data/partage-nfs/nfs.txt
+findmnt /mnt/tp4-client
+```
+
+## 8. Configurer un partage Samba local
+
+Créer le répertoire et définir le mot de passe Samba de l’utilisateur courant de façon interactive :
+
+```bash
+sudo install -d -o "$(id -un)" -g "$(id -gn)" \
+  /mnt/tp4-data/partage-smb
+sudo smbpasswd -a "$(id -un)"
+```
+
+Ajouter la section une seule fois dans `/etc/samba/smb.conf` en remplaçant `MON_UTILISATEUR` par le résultat de `id -un` :
+
+```ini
+[tp4]
+  path = /mnt/tp4-data/partage-smb
+  browseable = yes
+  read only = no
+  valid users = MON_UTILISATEUR
+  hosts allow = 127.0.0.1
+  create mask = 0660
+  directory mask = 0770
+```
+
+Valider la configuration, redémarrer Samba et tester l’accès :
+
+```bash
+sudo testparm -s
+sudo systemctl restart smbd
+smbclient //127.0.0.1/tp4 -U "$(id -un)" -c 'ls'
+smbclient //127.0.0.1/tp4 -U "$(id -un)" \
+  -c 'put /mnt/tp4-data/partage-nfs/nfs.txt smb-test.txt; ls'
+cat /mnt/tp4-data/partage-smb/smb-test.txt
+```
+
+## 9. Créer une cible iSCSI sur loopback
+
+Créer un fichier LUN sans écraser un fichier existant :
+
+```bash
+LUN_FILE="$HOME/tp4-stockage/iscsi-lun.img"
+if [ -e "$LUN_FILE" ]; then
+  echo 'Arrêt : le fichier LUN existe déjà.'
+else
+  truncate -s 256M "$LUN_FILE"
+fi
+```
+
+Créer un backstore et la cible via `targetcli` (IQN d’exemple, remplaçable par un nom unique) :
+
+```bash
+sudo targetcli /backstores/fileio create \
+  name=tp4lun file_or_dev="$LUN_FILE" size=256M write_back=false
+sudo targetcli /iscsi create iqn.2026-12.local.tp4:debian23
+```
+
+Restreindre le portail au loopback et créer le LUN et l’ACL de l’initiateur :
+
+```bash
+INITIATOR_IQN=$(sudo awk -F= '/^InitiatorName=/{print $2}' \
+  /etc/iscsi/initiatorname.iscsi)
+TARGET='iqn.2026-12.local.tp4:debian23'
+
+sudo targetcli "/iscsi/$TARGET/tpg1/portals" delete 0.0.0.0 3260
+sudo targetcli "/iscsi/$TARGET/tpg1/portals" create 127.0.0.1 3260
+sudo targetcli "/iscsi/$TARGET/tpg1/luns" create /backstores/fileio/tp4lun
+sudo targetcli "/iscsi/$TARGET/tpg1/acls" create "$INITIATOR_IQN"
+sudo targetcli saveconfig
+sudo targetcli ls
+```
+
+Découvrir la cible et se connecter :
+
+```bash
+sudo systemctl enable --now iscsid
+sudo iscsiadm -m discovery -t sendtargets -p 127.0.0.1
+sudo iscsiadm -m node -T "$TARGET" -p 127.0.0.1:3260 --login
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
+```
+
+> Identifier soigneusement le périphérique iSCSI vide. Dans la séance, il est apparu comme `/dev/sdb`. Ne lance `mkfs` qu’après avoir vérifié le bon disque.
+
+```bash
+sudo /usr/sbin/mkfs.ext4 -L TP4_ISCSI /dev/sdb
+sudo mkdir -p /mnt/tp4-iscsi
+sudo mount /dev/sdb /mnt/tp4-iscsi
+sudo chown "$USER:$USER" /mnt/tp4-iscsi
+printf 'Test iSCSI du TP4\n' > /mnt/tp4-iscsi/iscsi-test.txt
+findmnt /mnt/tp4-iscsi
+cat /mnt/tp4-iscsi/iscsi-test.txt
+```
+
+Cette configuration de laboratoire est locale, sans CHAP, et ne doit pas être exposée à un réseau non isolé.
+
+## 10. Simuler une panne RAID et remplacer un membre
+
+Avant la panne, vérifier l’état propre du RAID et que le fichier témoin est lisible :
+
+```bash
+cat /proc/mdstat
+sudo mdadm --detail /dev/md0
+cat /mnt/tp4-data/donnees/lecture.txt
+```
+
+Créer et attacher un quatrième fichier image sans écraser un existant :
+
+```bash
+NEW_DISK="$HOME/tp4-stockage/disques/disk4.img"
+if [ -e "$NEW_DISK" ]; then
+  echo 'Arrêt : disk4.img existe déjà.'
+else
+  truncate -s 1G "$NEW_DISK"
+fi
+sudo /usr/sbin/losetup --find --show "$NEW_DISK"
+sudo /usr/sbin/losetup -a | grep 'tp4-stockage/disques'
+```
+
+Dans la séance, `/dev/loop2` a été marqué défaillant et remplacé par le nouveau `/dev/loop3`. Vérifier les correspondances loop avant d’exécuter ces commandes :
+
+```bash
+sudo mdadm --manage /dev/md0 --fail /dev/loop2
+cat /proc/mdstat
+sudo mdadm --detail /dev/md0
+cat /mnt/tp4-data/donnees/lecture.txt
+
+sudo mdadm --manage /dev/md0 --remove /dev/loop2
+sudo mdadm --manage /dev/md0 --add /dev/loop3
+watch -n 2 cat /proc/mdstat
+```
+
+Après la reconstruction, quitter `watch` avec `Ctrl+C`, puis vérifier :
+
+```bash
+cat /proc/mdstat
+sudo mdadm --detail /dev/md0
+cat /mnt/tp4-data/donnees/lecture.txt
+```
+
+## 11. Éléments à conserver pour le compte rendu
+
+```bash
+cat /proc/mdstat
+sudo mdadm --detail /dev/md0
+findmnt /mnt/tp4-data
+df -h /mnt/tp4-data /
+restic snapshots
+restic check
+```
+
+Conserver aussi les sorties fio, les sommes avant/après restauration, les validations `exportfs`, `testparm`, `smbclient` et `targetcli ls`. Ne pas ajouter au dépôt Git les fichiers de mots de passe, clés privées, ou données personnelles.

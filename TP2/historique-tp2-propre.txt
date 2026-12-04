@@ -1,0 +1,111 @@
+==================================================
+TP STOCKAGE - JOUR 2
+Historique des commandes - Moulot Samuel David
+==================================================
+
+1. PREPARATION DES DISQUES
+
+cd ~/b3storage/disks
+pwd
+ls -lh
+
+truncate -s 1G disk1.img
+truncate -s 1G disk2.img
+truncate -s 1G disk3.img
+truncate -s 1G disk4.img
+ls -lh disk*.img
+
+sudo losetup -fP --show disk1.img
+sudo losetup -fP --show disk2.img
+sudo losetup -fP --show disk3.img
+sudo losetup -fP --show disk4.img
+sudo losetup -a
+lsblk -o NAME,SIZE,TYPE,MOUNTPOINT
+
+2. CREATION DU RAID1
+
+sudo mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/loop1 /dev/loop2 --spare-devices=1 /dev/loop3
+
+cat /proc/mdstat
+sudo mdadm --detail /dev/md0
+
+sudo mkfs.ext4 -L raid1data /dev/md0
+sudo mkdir -p /mnt/raid1
+sudo mount /dev/md0 /mnt/raid1
+df -h /mnt/raid1
+
+3. TEST D'INTEGRITE ET SIMULATION DE PANNE
+
+sudo dd if=/dev/urandom of=/mnt/raid1/test.bin bs=1M count=200 status=progress
+ls -lh /mnt/raid1/
+sha256sum /mnt/raid1/test.bin > ~/b3storage/ref.sha256
+
+sudo mdadm /dev/md0 --fail /dev/loop2
+cat /proc/mdstat
+watch -n1 cat /proc/mdstat
+
+sudo mdadm /dev/md0 --remove /dev/loop2
+sudo mdadm --detail /dev/md0
+sudo mdadm /dev/md0 --add /dev/loop4
+
+cat /proc/mdstat
+sudo mdadm --detail /dev/md0
+sha256sum -c ~/b3storage/ref.sha256
+
+4. TESTS DE PERFORMANCES AVEC FIO
+
+fio --version
+
+sudo fio --name=seq --filename=/mnt/raid1/fio.test --size=512M --rw=read --bs=1M --direct=1 --ioengine=libaio --iodepth=16 --runtime=30 --time_based --group_reporting
+
+sudo fio --name=rand --filename=/mnt/raid1/fio.test --size=512M --rw=randread --bs=4k --direct=1 --ioengine=libaio --iodepth=32 --runtime=30 --time_based --group_reporting
+
+sudo fio --name=randrw --filename=/mnt/raid1/fio.test --size=512M --rw=randrw --rwmixread=70 --bs=4k --direct=1 --ioengine=libaio --iodepth=32 --runtime=30 --time_based --group_reporting
+
+sync
+echo 3 | sudo tee /proc/sys/vm/drop_caches
+
+5. SUPERVISION DU STOCKAGE
+
+df -h
+df -i
+sudo du -sh /var/* | sort -h | tail
+iostat -xz 2
+sudo iotop -oPa
+
+6. CREATION DU SCRIPT DE SURVEILLANCE
+
+sudo nano /usr/local/bin/check_disk.sh
+
+sudo chmod +x /usr/local/bin/check_disk.sh
+sudo /usr/local/bin/check_disk.sh
+
+7. TEST ET VERIFICATION DE L'ALERTE
+
+sudo fallocate -l 30M /mnt/raid1/alerte-test.tmp
+df -h /mnt/raid1
+
+sudo /usr/local/bin/check_disk.sh
+sudo journalctl -t supervision -n 10 --no-pager
+
+logger -t supervision "TEST ALERTE RAID1"
+sudo journalctl -t supervision -n 5 --no-pager
+
+8. AUTOMATISATION AVEC CRON
+
+sudo crontab -e
+
+Ligne ajoutee dans la crontab :
+*/5 * * * * /usr/local/bin/check_disk.sh
+
+sudo crontab -l
+sudo systemctl status cron
+
+9. NETTOYAGE DU FICHIER DE TEST
+
+sudo rm /mnt/raid1/alerte-test.tmp
+df -h /mnt/raid1
+
+==================================================
+FIN DU TP STOCKAGE - JOUR 2
+==================================================
